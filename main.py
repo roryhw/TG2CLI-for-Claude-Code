@@ -330,10 +330,11 @@ async def process_message(user_id: str, text: str):
     new_session_id = session_id
     total_input = 0
     total_output = 0
-    current_msg = None  # no message sent until first content arrives
+    sent_messages: list = []  # one Telegram message per 4096-char chunk, in order
+    sent_contents: list[str] = []  # last content written into each sent_messages entry
 
     async def flush(force: bool = False):
-        nonlocal last_edit_at, last_edit_len, current_msg
+        nonlocal last_edit_at, last_edit_len
 
         if not buffer:
             return
@@ -344,16 +345,20 @@ async def process_message(user_id: str, text: str):
 
         chunks = [buffer[i:i + 4096] for i in range(0, len(buffer), 4096)]
 
-        if current_msg is None:
-            # First content — stop typing indicator and send the first message
-            typing_task.cancel()
-            current_msg = await _send_md(chat_id, chunks[0])
-        else:
-            await _edit_md(current_msg, chunks[0])
-
-        # Send overflow chunks as new messages
-        for chunk in chunks[1:]:
-            current_msg = await _send_md(chat_id, chunk)
+        for i, chunk in enumerate(chunks):
+            if i < len(sent_messages):
+                # Existing bubble for this chunk — edit only if its content changed
+                if sent_contents[i] != chunk:
+                    await _edit_md(sent_messages[i], chunk)
+                    sent_contents[i] = chunk
+            else:
+                # New chunk — send a new bubble
+                if not sent_messages:
+                    # First content — stop typing indicator
+                    typing_task.cancel()
+                msg = await _send_md(chat_id, chunk)
+                sent_messages.append(msg)
+                sent_contents.append(chunk)
 
         last_edit_at = asyncio.get_event_loop().time()
         last_edit_len = len(buffer)

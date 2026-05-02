@@ -2,6 +2,25 @@
 
 ---
 
+## v0.02 — 2026-05-02
+
+### Fix: streaming overflow corrupted later message bubbles for long responses
+
+**Symptom:** When Claude's response exceeded 4096 characters (Telegram's per-message limit) and the bot continued streaming, later message bubbles were progressively overwritten with duplicates of the start of the response. The user saw the opening of the response repeated 2–3 times in stale bubbles, followed by the actual end.
+
+**Root cause:** In `process_message`'s `flush()`, `current_msg` was reassigned to point to the most recently sent message after every overflow split. On the next flush, the code edited that single `current_msg` with `chunks[0]` — the *first* 4096 chars — instead of editing each chunk's existing bubble independently. Since `current_msg` after an overflow flush pointed to the last (tail) bubble, the tail kept getting overwritten with the head of the response.
+
+**Fix:** Replaced the single `current_msg` reference with two parallel lists, `sent_messages` and `sent_contents`, indexed by chunk position. Each flush walks the chunk list:
+
+- If a bubble already exists for that index, edit it only if the content changed
+- If no bubble exists yet, send a new one and append to the lists
+
+Once a bubble is full (4096 chars), further flushes leave it alone — only the trailing bubble grows. This also reduces unnecessary edit calls to Telegram for chunks that have stopped changing.
+
+**Files changed:** `main.py`
+
+---
+
 ## v1.1.5 — 2026-04-19
 
 ### Fix: macOS Keychain auth failure in subprocess environment
