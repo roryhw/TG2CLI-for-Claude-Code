@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TG2CLI Log Explorer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="navbar-brand">
+      <span class="brand-icon">◈</span>
+      <span class="brand-name">TG2CLI</span>
+    </div>
+    <nav class="navbar-nav">
+      <button class="nav-btn active" data-view="conversations">Conversations</button>
+      <button class="nav-btn" data-view="errors">Errors <span class="nav-badge nav-badge-error hidden" id="nav-badge-errors"></span></button>
+      <button class="nav-btn" data-view="live">Live</button>
+      <button class="nav-btn" data-view="security">Security <span class="nav-badge nav-badge-warn hidden" id="nav-badge-security"></span></button>
+    </nav>
+    <div class="navbar-search">
+      <input
+        type="text"
+        id="search-input"
+        class="search-input"
+        placeholder="Search conversations…"
+        autocomplete="off"
+      />
+    </div>
+  </header>
+
+  <!-- Stats strip -->
+  <div class="stats-strip">
+    <button class="stat-chip" data-nav="conversations" id="stat-sessions">—</button>
+    <button class="stat-chip" id="stat-today">—</button>
+    <button class="stat-chip" id="stat-active">—</button>
+    <button class="stat-chip" data-nav="errors" id="stat-errors">—</button>
+    <button class="stat-chip" data-nav="security" id="stat-rejected">—</button>
+  </div>
+
+  <!-- Main content -->
+  <main class="main">
+
+    <!-- ── Conversations view ── -->
+    <div id="view-conversations" class="view active">
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-inner" id="session-list">
+          <div class="sidebar-empty">Loading sessions…</div>
+        </div>
+      </aside>
+      <section class="thread-panel">
+        <div id="thread-header" class="thread-header hidden"></div>
+        <div id="thread" class="thread">
+          <div class="thread-empty">Select a session to view the conversation.</div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ── Errors view ── -->
+    <div id="view-errors" class="view">
+      <div class="view-header">
+        <span class="view-header-title">Application Errors</span>
+        <span class="view-header-sub" id="errors-summary"></span>
+      </div>
+      <div class="errors-panel" id="errors-panel">
+        <div class="errors-loading">Loading errors…</div>
+      </div>
+    </div>
+
+    <!-- ── Live view ── -->
+    <div id="view-live" class="view">
+      <div class="live-header">
+        <span class="live-indicator" id="live-indicator">
+          <span class="live-dot"></span> Live
+        </span>
+      </div>
+      <div class="live-feed" id="live-feed">
+        <div class="live-empty">Waiting for events…</div>
+      </div>
+    </div>
+
+    <!-- ── Security view ── -->
+    <div id="view-security" class="view">
+      <div class="view-header">
+        <span class="view-header-title">Security</span>
+        <span class="view-header-sub" id="security-summary"></span>
+      </div>
+      <div class="security-table-wrap" id="security-panel">
+        <div class="security-loading">Loading…</div>
+      </div>
+    </div>
+
+    <!-- ── Search results view ── -->
+    <div id="view-search" class="view">
+      <div class="search-results-header">
+        <span id="search-query-label"></span>
+        <button class="btn-ghost" id="search-close">✕ Close</button>
+      </div>
+      <div class="search-results" id="search-results"></div>
+    </div>
+
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

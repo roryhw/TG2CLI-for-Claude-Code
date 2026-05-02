@@ -1,0 +1,13 @@
+[Unit]
+Description=TG2CLI Telegram Bot
+After=network.target
+
+[Service]
+WorkingDirectory=<homedir>/TG2CLI
+EnvironmentFile=<homedir>/TG2CLI/.env
+ExecStart=<homedir>/TG2CLI/.venv/bin/python main.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target

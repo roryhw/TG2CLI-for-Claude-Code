@@ -1,0 +1,19 @@
+# Environment — contains bot token and user IDs
+.env
+
+# Python virtual environment
+.venv/
+
+# Database and logs — runtime data, not source
+data/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# macOS metadata
+.DS_Store
+
+# User-uploaded files
+workspace/uploads/
